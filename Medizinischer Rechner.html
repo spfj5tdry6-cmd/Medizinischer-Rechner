@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perfusor Rechner & Konverter</title>
+    <style>
+        /* Überarbeitete Farbpalette & Typografie für moderne UI/UX */
+        body {
+            /* Moderner, systemnativer Font-Stack */
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+            background-color: #f8f9fa; /* Sehr helles, neutrales Grau */
+            margin: 0;
+            padding: 30px 15px; /* Mehr vertikaler und horizontaler Abstand */
+            display: flex;
+            flex-direction: column; 
+            justify-content: flex-start;
+            align-items: center;
+            min-height: 10vh;
+        }
+
+        .author-info {
+            font-size: 0.875rem;
+            color: #dc2626;
+            margin-bottom: 20px; /* Mehr Abstand */
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 25px; /* Mehr Padding */
+            background-color: #ffffff;
+            border-radius: 16px; /* Größerer Radius */
+            /* Weicherer, moderner Schatten */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); 
+            margin-bottom: 30px;
+        }
+        
+        /* Überschriften: Icon entfernt */
+        .header {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e40af; /* Dunkleres, seriöses Blau */
+            margin-bottom: 30px; /* Mehr Abstand */
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600; /* Leichterer Font-Weight */
+            color: #374151;
+            padding-bottom: 0; 
+            margin-bottom: 20px; /* Mehr Abstand */
+            margin-top: 30px; /* Mehr Abstand vor der Sektion */
+        }
+        .section-title:first-of-type {
+            margin-top: 0; /* Erster Titel oben hat keinen Top-Margin */
+        }
+
+        /* Modus-Anzeige (entfernt) */
+        .mode-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        /* .mode-display ist entfernt */
+
+        /* Segmented Control Wrapper */
+        .mode-control-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px; /* Weniger Abstand zwischen Segmenten */
+            background-color: #e5e7eb; /* Heller Hintergrund für die Leiste */
+            padding: 4px;
+            border-radius: 12px;
+        }
+        
+        /* Allgemeine Stildefinition für Modus-Buttons */
+        .mode-select-btn {
+            padding: 10px 8px; 
+            font-size: 0.8rem; /* Etwas kleiner für besseres Fit */
+            font-weight: 600;
+            color: #6b7280; /* Inaktive Segmente: Dunkler Text */
+            background-color: transparent; /* Inaktive Segmente: Transparenter Hintergrund */
+            border: none;
+            border-radius: 8px;
+            box-shadow: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .mode-select-btn:hover:not(.active) {
+            background-color: #d1d5db; /* Leichter Hover-Effekt */
+            transform: none;
+        }
+
+        /* Stil für den AKTIVEN Modus */
+        .mode-select-btn.active {
+            background-color: #ffffff; /* Weißer Hintergrund, der sich abhebt */
+            color: #2563eb; /* Blauer Text für Aktiv */
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); /* Klarer Schatten für das aktive Segment */
+            font-weight: 700;
+            cursor: default;
+        }
+        .mode-select-btn.active:hover {
+            background-color: #ffffff; 
+        }
+
+        @media (max-width: 500px) {
+            .mode-control-grid {
+                grid-template-columns: 1fr; /* Stapeln auf kleinen Bildschirmen */
+                gap: 2px;
+            }
+        }
+
+
+        /* Eingabefeld-Kartenstil */
+        .input-field-card {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px; /* Mehr Abstand */
+            padding: 18px; 
+            background-color: #f9fafb;
+            border-radius: 12px;
+            /* Sehr subtiler, leichter Schatten */
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.04); 
+            border: 1px solid #e5e7eb;
+        }
+        .blue-card {
+            background-color: #f8faff; /* Noch helleres Blau */
+            border-color: #c3d3fb;
+        }
+
+        .input-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 6px; /* Etwas mehr Abstand zum Input */
+        }
+
+        .input-group {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+        }
+        .input-group input, .input-group select {
+            padding: 12px;
+            /* Neutraler Rahmen */
+            border: 1px solid #d1d5db; 
+            box-shadow: none;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-size: 1rem;
+        }
+        .input-group input {
+            flex-grow: 1;
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+            border-right: none;
+        }
+        /* Fokus-Stil für Eingabefelder (Fokus-Ring) */
+        .input-group input:focus {
+            border-color: #2563eb; 
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2); 
+        }
+        
+        /* Einheiten-Dropdown (Select) */
+        .input-group select {
+            /* Hellerer Hintergrund, dunkler Text für gute Lesbarkeit */
+            background-color: #f3f4f6; 
+            color: #374151;
+            border: 1px solid #d1d5db;
+            border-left: none;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            font-weight: 500;
+        }
+        .input-group select:focus {
+            border-color: #2563eb;
+        }
+        
+        /* Statische Einheiten-Anzeige (kg, mL/h) */
+        .input-group .unit-static {
+            padding: 0 16px;
+            background-color: #e5e7eb; /* Helles Grau */
+            color: #374151;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 500;
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            border: 1px solid #e5e7eb;
+            border-left: none;
+        }
+
+        
+        /* Spezielle Dosisrate-Struktur (kg/min) */
+        .dose-rate-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        @media (max-width: 400px) {
+            .dose-rate-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+        }
+        
+        .dose-rate-grid .input-group-half {
+            display: flex;
+            align-items: stretch;
+        }
+        .dose-rate-grid .input-group-half span.kg-label {
+            padding: 0 12px;
+            background-color: #e5e7eb;
+            color: #374151;
+            display: flex;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 500;
+            border-top-left-radius: 8px;
+            border-bottom-left-radius: 8px;
+            border: 1px solid #e5e7eb;
+            border-right: none;
+        }
+        .dose-rate-grid .input-group-half input {
+            border-radius: 0;
+            border-right: none;
+        }
+        /* Einheit für Dosis-Rate Dropdowns */
+        .dose-rate-grid .input-group-half select {
+             padding: 12px;
+            background-color: #f3f4f6;
+            color: #374151;
+            border: 1px solid #d1d5db;
+            font-weight: 500;
+        }
+        .dose-rate-grid .input-group-half select:first-of-type {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+        .dose-rate-grid .input-group-half select:last-of-type {
+            border-top-right-radius: 8px;
+            border-bottom-right-radius: 8px;
+            border-left: none; /* Keine doppelte Linie zwischen kg-label und select */
+        }
+        
+        /* Spezial-Styles für Dosis aus Rate Ausgabe-Einheit */
+        #doseFromRateInput .kg-label[style*="background-color: #3b82f6"] {
+            background-color: #2563eb !important; /* Dunkleres Blau als Highlight */
+        }
+
+
+        /* Berechnen Button: Icon entfernt */
+        #calculateBtn {
+            width: 100%;
+            margin-top: 30px; /* Mehr Abstand */
+            padding: 18px;
+            font-size: 1.125rem;
+            font-weight: 700;
+            letter-spacing: 0.5px; /* Leichter Buchstabenzwischenraum */
+            color: white;
+            background-color: #2563eb;
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.4);
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.3s, box-shadow 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #calculateBtn:hover {
+            background-color: #1e40af;
+            transform: translateY(-1px); /* Subtiler Hoch-Effekt */
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.5);
+        }
+
+        /* Ergebnis- und Fehlerbereiche */
+        .result-area {
+            margin-top: 30px;
+            padding-top: 20px; /* Mehr Padding */
+            border-top: 1px solid #e5e7eb; /* Feine Trennlinie */
+        }
+
+        .error-message {
+            background-color: #fef2f2; /* Rot-50 */
+            border-left: 5px solid #ef4444; /* Etwas dickerer Akzent */
+            color: #b91c1c;
+            padding: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.95rem;
+        }
+        /* Icon im error-message entfernt */
+        .error-message div {
+            margin-left: 0;
+        }
+        
+        .success-result {
+            /* Design beibehalten, da sehr klar */
+            background-color: #ecfdf5; 
+            border-left: 4px solid #10b981; 
+            color: #065f46;
+            padding: 24px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        /* Icon im success-result entfernt */
+        .success-result .value {
+            font-size: 2.75rem; /* Etwas größerer Wert */
+        }
+        
+        /* Disclaimer & Kontakt */
+        .disclaimer, .contact-info {
+            font-size: 0.8rem; /* Etwas größer */
+            color: #6b7280;
+            text-align: center;
+            max-width: 500px;
+            margin-top: 10px;
+            padding: 0 10px;
+        }
+        .contact-info {
+            font-weight: 600;
+            margin-top: 20px;
+            color: #dc2626; 
+        }
+
+        /* Icons sind entfernt. Falls sie an einer Stelle im HTML waren, müssen diese auch entfernt werden. */
+    </style>
+</head>
+<body>
+
+<p class="author-info">Erstellt durch Lars Böhle</p>
+
+<div class="container">
+    <div class="header">
+        Medizinischer Rechner
+    </div>
+    
+    <div class="mode-container" style="margin-bottom: 30px;">
+        <div id="modeSelection" class="mode-control-grid">
+            <button id="selectMode1" class="mode-select-btn active" data-mode="rateFromDose">
+                Rate aus Dosis
+            </button>
+            <button id="selectMode2" class="mode-select-btn" data-mode="doseFromRate">
+                Dosis aus Rate
+            </button>
+            <button id="selectMode3" class="mode-select-btn" data-mode="conversion">
+                Konverter
+            </button>
+        </div>
+    </div>
+
+    <div id="perfusorInputs">
+        
+        <h2 class="section-title">
+            1. Konzentration der Lösung
+        </h2>
+        
+        <div class="input-field-card blue-card">
+            <label for="concMass" class="input-label">Substanzmenge (Masse)</label>
+            <div class="input-group">
+                <input type="number" step="any" min="0" id="concMass" value="500" placeholder="Masse">
+                <select id="concUnit">
+                    <option value="g">g</option>
+                    <option value="mg" selected>mg</option>
+                    <option value="µg">µg</option>
+                    <option value="ng">ng</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="input-field-card blue-card">
+            <label for="concVol" class="input-label">Volumen (Lösungsmittel)</label>
+            <div class="input-group">
+                <input type="number" step="any" min="0" id="concVol" value="50" placeholder="Volumen">
+                <span class="unit-static">mL</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">
+            2. Patientengewicht
+        </h2>
+        <div class="input-field-card">
+            <label for="patientWeight" class="input-label">Patientengewicht</label>
+            <div class="input-group">
+                <input type="number" step="any" min="0" id="patientWeight" value="75" placeholder="Gewicht">
+                <span class="unit-static">kg</span>
+            </div>
+        </div>
+
+        <h2 class="section-title">
+            3. Rate/Dosis Eingabe
+        </h2>
+
+        <div id="rateFromDoseInput" class="input-field-card">
+            <label class="input-label">Zieldosisrate</label>
+            <div class="dose-rate-grid">
+                <div class="input-group-half">
+                    <input type="number" step="any" min="0" id="doseRate" value="20" placeholder="Dosis" style="border-radius: 8px 0 0 8px;">
+                    <select id="doseUnit" style="border-radius: 0 8px 8px 0;">
+                        <option value="g">g</option>
+                        <option value="mg">mg</option>
+                        <option value="µg" selected>µg</option>
+                        <option value="ng">ng</option>
+                    </select>
+                </div>
+                <div class="input-group-half">
+                    <span class="kg-label">/ kg /</span>
+                    <select id="timeUnit" style="border-radius: 0 8px 8px 0;">
+                        <option value="/h">h</option>
+                        <option value="/min" selected>min</option>
+                        <option value="/24h">24h</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div id="doseFromRateInput" class="input-field-card" style="display: none;">
+            <label for="infusionRate" class="input-label">Infusionsrate</label>
+            <div class="input-group">
+                <input type="number" step="any" min="0" id="infusionRate" value="3.2" placeholder="Laufrate">
+                <span class="unit-static">mL/h</span>
+            </div>
+
+            <div class="input-field-card blue-card" style="margin-top: 20px; padding: 16px;">
+                <label class="input-label">Gewünschte Ausgabe-Einheit</label>
+                <div class="dose-rate-grid">
+                    <div class="input-group-half">
+                        <span class="kg-label" style="border-radius: 8px 0 0 8px; background-color: #3b82f6; color: white;">Einheit:</span>
+                        <select id="outputDoseUnit" style="border-radius: 0 8px 8px 0;">
+                            <option value="g">g</option>
+                            <option value="mg">mg</option>
+                            <option value="µg" selected>µg</option>
+                            <option value="ng">ng</option>
+                        </select>
+                    </div>
+                    <div class="input-group-half">
+                        <span class="kg-label">/ kg /</span>
+                        <select id="outputTimeUnit" style="border-radius: 0 8px 8px 0;">
+                            <option value="/h">h</option>
+                            <option value="/min" selected>min</option>
+                            <option value="/24h">24h</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div> <div id="conversionInput" style="display: none;">
+        <h2 class="section-title">
+            Einheiten-Umrechner (Masse & Verhältnis)
+        </h2>
+
+        <div class="input-field-card blue-card">
+            <label for="convMassGiven" class="input-label">1. Gegebene Masse (A)</label>
+            <div class="input-group" style="margin-bottom: 10px;">
+                <input type="number" step="any" min="0" id="convMassGiven" value="20" placeholder="Masse A">
+                <select id="convMassUnitGiven">
+                    <option value="g">g</option>
+                    <option value="mg" selected>mg</option>
+                    <option value="µg">µg</option>
+                    <option value="ng">ng</option>
+                </select>
+            </div>
+            <label for="convVolGiven" class="input-label">2. Gegebenes Volumen (B)</label>
+            <div class="input-group">
+                <input type="number" step="any" min="0" id="convVolGiven" value="5" placeholder="Volumen B">
+                <span class="unit-static">mL</span>
+            </div>
+        </div>
+        
+        <div class="input-field-card blue-card">
+            <label for="convVolTarget" class="input-label">3. Ziel-Volumen (D)</label>
+            <div class="input-group" style="margin-bottom: 10px;">
+                <input type="number" step="any" min="0" id="convVolTarget" value="2" placeholder="Ziel-Volumen D">
+                <span class="unit-static">mL</span>
+            </div>
+            <label for="convMassUnitTarget" class="input-label">4. Gewünschte Ausgabe-Einheit</label>
+            <div class="input-group">
+                <select id="convMassUnitTarget" style="width: 100%; border-radius: 8px; border-left: 1px solid #d1d5db;">
+                    <option value="g">g</option>
+                    <option value="mg">mg</option>
+                    <option value="µg">µg</option>
+                    <option value="ng" selected>ng</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+
+    <button id="calculateBtn">
+        <span id="calculateBtnText">Laufrate (ml/h) Berechnen</span>
+    </button>
+
+    <div class="result-area">
+        <div id="errorMessage" class="error-message" style="display:none;">
+            <div>
+                <p class="title">Fehler bei der Berechnung</p>
+                <p class="text" id="errorText"></p>
+            </div>
+        </div>
+
+        <div id="resultBox" class="success-result" style="display:none;">
+            <p class="label" id="resultLabel"></p>
+            <p class="value" id="resultValue"></p>
+            <p class="unit" id="resultUnit"></p>
+        </div>
+    </div>
+
+</div>
+
+<p class="disclaimer">
+    Haftungsausschluss: Diese App dient nur zu Bildungs- und Planungszwecken. Verlassen Sie sich bei medizinischen Entscheidungen immer auf professionelle Geräte und medizinische Fachkräfte.
+</p>
+<p class="contact-info">
+    Anregungen und Kontakt: mail@lars-boehle.de
+</p>
+
+
+<script>
+    // --- Konvertierungsfaktoren (Offline-Code) ---
+
+    // Faktoren für die Umrechnung in die Basiseinheit 'mg'
+    const MASS_CONVERSION_TO_MG = {
+        'g': 1000,
+        'mg': 1,
+        'µg': 0.001,
+        'ng': 0.000001,
+    };
+    
+    // NEU: Faktoren, um die EINGABE-Dosisrate auf die Basis "pro Stunde" zu bringen (Modus 1)
+    const TIME_CONVERSION_TO_H = {
+        '/h': 1,
+        '/min': 60,
+        '/24h': 1 / 24, // Wenn die Dosis pro 24h gegeben ist, ist die Rate pro h = Dosis / 24
+    };
+    
+    // NEU: Faktoren, um die ERGEBNIS-Dosisrate von der Basis "pro Stunde" auf die gewünschte Einheit zu bringen (Modus 2)
+    const TIME_CONVERSION_FROM_H = {
+        '/h': 1,
+        '/min': 1 / 60,
+        '/24h': 24, // Wenn die Rate pro h ist, ist die Rate pro 24h = Rate * 24
+    };
+
+    // --- DOM-Elemente und Status (State) ---
+
+    const state = {
+        mode: 'rateFromDose', // 'rateFromDose', 'doseFromRate', 'conversion'
+        result: null,
+        error: null
+    };
+
+    // DOM-Elemente abrufen
+    const $ = id => document.getElementById(id);
+
+    // Perfusor Inputs
+    const $perfusorInputs = $('perfusorInputs');
+    const $concMass = $('concMass');
+    const $concUnit = $('concUnit');
+    const $concVol = $('concVol');
+    const $patientWeight = $('patientWeight');
+    const $doseRate = $('doseRate');
+    const $doseUnit = $('doseUnit');
+    const $timeUnit = $('timeUnit');
+    const $infusionRate = $('infusionRate');
+    const $outputDoseUnit = $('outputDoseUnit');
+    const $outputTimeUnit = $('outputTimeUnit');
+    const $rateFromDoseInput = $('rateFromDoseInput');
+    const $doseFromRateInput = $('doseFromRateInput');
+    
+    // Conversion Inputs
+    const $conversionInput = $('conversionInput');
+    const $convMassGiven = $('convMassGiven');
+    const $convMassUnitGiven = $('convMassUnitGiven');
+    const $convVolGiven = $('convVolGiven');
+    const $convVolTarget = $('convVolTarget');
+    const $convMassUnitTarget = $('convMassUnitTarget');
+
+    // General UI
+    // const $currentModeDisplay = $('currentModeDisplay'); // ENTFERNT
+    const $calculateBtn = $('calculateBtn');
+    const $calculateBtnText = $('calculateBtnText');
+    const $resultBox = $('resultBox');
+    const $errorText = $('errorText');
+    const $resultLabel = $('resultLabel');
+    const $resultValue = $('resultValue');
+    const $resultUnit = $('resultUnit');
+    const $errorMessage = $('errorMessage');
+    
+    // Modus-Auswahl-Elemente (JETZT IMMER SICHTBAR)
+    const $selectMode1 = $('selectMode1');
+    const $selectMode2 = $('selectMode2');
+    const $selectMode3 = $('selectMode3'); // Neu hinzugefügt
+
+
+    // --- Utility Funktionen ---
+
+    /** Wechselt den Modus direkt. */
+    function setMode(newMode) {
+        if (state.mode === newMode) return; // Nicht neu rendern, wenn Modus gleich ist
+        
+        state.mode = newMode;
+        state.result = null;
+        state.error = null;
+        render();
+    }
+
+    /** Zeigt einen Fehler an und setzt das Ergebnis zurück. */
+    function displayError(message) {
+        state.error = message;
+        state.result = null;
+        render();
+    }
+
+    /** Blendet Fehler aus und zeigt das Ergebnis an. */
+    function displayResult(value, unit, label) {
+        state.error = null;
+        state.result = { value, unit, label };
+        render();
+    }
+
+    /** Aktualisiert die DOM-Elemente basierend auf dem aktuellen State. */
+    function render() {
+        const isRateFromDose = state.mode === 'rateFromDose';
+        const isDoseFromRate = state.mode === 'doseFromRate';
+        const isConversion = state.mode === 'conversion';
+        
+        // --- 1. Modus-Anzeige und Buttons aktualisieren ---
+
+        // Haupt-Titel-Anzeige (Nur Button-Text)
+        if (isRateFromDose) {
+            // $currentModeDisplay.textContent = 'Rate aus Dosis (ml/h) berechnen (Modus 1)'; // ENTFERNT
+            $calculateBtnText.textContent = 'Laufrate (ml/h) Berechnen';
+        } else if (isDoseFromRate) {
+            // $currentModeDisplay.textContent = 'Dosis aus Rate (µg/kg/min etc.) berechnen (Modus 2)'; // ENTFERNT
+            $calculateBtnText.textContent = 'Dosisrate Berechnen';
+        } else { // conversion mode
+            // $currentModeDisplay.textContent = 'Einheiten-Umrechner (Masse & Verhältnis) (Modus 3)'; // ENTFERNT
+            $calculateBtnText.textContent = 'Konvertieren';
+        }
+
+        // Aktiven Modus-Button hervorheben
+        $selectMode1.classList.toggle('active', isRateFromDose);
+        $selectMode2.classList.toggle('active', isDoseFromRate);
+        $selectMode3.classList.toggle('active', isConversion);
+
+        // --- 2. Modus-spezifische Eingaben anzeigen/ausblenden ---
+        $perfusorInputs.style.display = (isRateFromDose || isDoseFromRate) ? 'block' : 'none';
+        $rateFromDoseInput.style.display = isRateFromDose ? 'flex' : 'none';
+        $doseFromRateInput.style.display = isDoseFromRate ? 'flex' : 'none';
+        $conversionInput.style.display = isConversion ? 'block' : 'none';
+
+        // --- 3. Ergebnis- und Fehlerbereiche aktualisieren ---
+        $errorMessage.style.display = state.error ? 'flex' : 'none';
+        $resultBox.style.display = state.result ? 'flex' : 'none';
+
+        if (state.error) {
+            $errorText.textContent = state.error;
+        }
+
+        if (state.result) {
+            $resultLabel.textContent = state.result.label;
+            $resultValue.textContent = state.result.value;
+            $resultUnit.textContent = state.result.unit;
+        }
+    }
+
+    // --- Logik Funktionen für Modus 1 & 2 ---
+
+    /** Berechnet die Konzentration (mg/mL). */
+    function getConcentration() {
+        const m = parseFloat($concMass.value);
+        const v = parseFloat($concVol.value);
+        const unit = $concUnit.value;
+
+        if (isNaN(m) || isNaN(v) || m <= 0 || v <= 0) {
+            displayError('Ungültige Eingabe bei Konzentration. Bitte prüfen Sie die Werte (Masse > 0, Volumen > 0).');
+            return null;
+        }
+
+        try {
+            // Konvertiere alles in mg
+            const concMassInMg = m * MASS_CONVERSION_TO_MG[unit];
+            const concentration_mg_per_mL = concMassInMg / v;
+            
+            if (concentration_mg_per_mL <= 0) {
+                displayError('Ungültige Konzentration berechnet (Konzentration <= 0).');
+                return null;
+            }
+            return concentration_mg_per_mL;
+        } catch (e) {
+            displayError('Fehler bei der Umrechnung der Konzentrationseinheiten.');
+            return null;
+        }
+    }
+
+    /** Berechnet die Laufrate (ml/h) aus der Zieldosis (Modus 1). */
+    function calculateRateFromDose(concentration_mg_per_mL) {
+        const w = parseFloat($patientWeight.value);
+        const d = parseFloat($doseRate.value);
+        const doseUnit = $doseUnit.value;
+        const timeUnit = $timeUnit.value;
+
+        if (isNaN(w) || isNaN(d) || w <= 0 || d <= 0) {
+            displayError('Bitte geben Sie gültige positive Werte für Gewicht und Zieldosis ein.');
+            return;
+        }
+
+        try {
+            // 1. Dosierung standardisieren: mg/kg/h
+            // d * [Massenkonv. zu mg] * [Zeitkonv. zu pro h]
+            const doseInMgPerHourPerKg = 
+                d * MASS_CONVERSION_TO_MG[doseUnit] * TIME_CONVERSION_TO_H[timeUnit]; 
+
+            // 2. Gesamtmasse pro Stunde für den Patienten (mg/h)
+            const requiredMass_mg_per_h = doseInMgPerHourPerKg * w;
+
+            // 3. Laufrate (ml/h) berechnen
+            const infusionRate_mL_per_h = requiredMass_mg_per_h / concentration_mg_per_mL;
+
+            const finalRate = parseFloat(infusionRate_mL_per_h.toFixed(2));
+            displayResult(finalRate, 'ml/h', 'Erforderliche Infusionsrate');
+        } catch (e) {
+            displayError('Ein unerwarteter Fehler bei der Laufratenberechnung ist aufgetreten.');
+        }
+    }
+
+    /** Berechnet die Dosisrate aus der Laufrate (ml/h) (Modus 2). */
+    function calculateDoseFromRate(concentration_mg_per_mL) {
+        const w = parseFloat($patientWeight.value);
+        const r = parseFloat($infusionRate.value);
+        const outputDoseUnit = $outputDoseUnit.value;
+        const outputTimeUnit = $outputTimeUnit.value;
+
+        if (isNaN(w) || isNaN(r) || w <= 0 || r <= 0) {
+            displayError('Bitte geben Sie gültige positive Werte für Gewicht und Laufrate ein.');
+            return;
+        }
+
+        try {
+            // 1. Gesamtmasse pro Stunde, die infundiert wird (mg/h)
+            const infusedMass_mg_per_h = r * concentration_mg_per_mL;
+
+            // 2. Dosisrate in Basiseinheit (mg/kg/h)
+            const doseRate_mg_per_h_per_kg = infusedMass_mg_per_h / w;
+
+            // 3. Dosis in gewünschte Ausgabeeinheit umrechnen
+            // [Dosis mg/kg/h] / [Massenkonv. von mg] * [Zeitkonv. von h]
+            const finalDoseRate = 
+                (doseRate_mg_per_h_per_kg / MASS_CONVERSION_TO_MG[outputDoseUnit]) *
+                TIME_CONVERSION_FROM_H[outputTimeUnit];
+
+            const finalDose = parseFloat(finalDoseRate.toFixed(2));
+            const unit = `${outputDoseUnit}/kg${outputTimeUnit}`;
+
+            displayResult(finalDose, unit, 'Aktuelle Dosisrate');
+        } catch (e) {
+            displayError('Ein unerwarteter Fehler bei der Dosisberechnung ist aufgetreten.');
+        }
+    }
+
+    // --- Logik Funktion für Modus 3 (Konvertierung) ---
+
+    /** Führt die Verhältnis-Konvertierung durch (Modus 3). */
+    function handleConversion() {
+        const massA = parseFloat($convMassGiven.value);
+        const unitA = $convMassUnitGiven.value;
+        const volB = parseFloat($convVolGiven.value);
+        const volD = parseFloat($convVolTarget.value);
+        const unitC = $convMassUnitTarget.value;
+
+        if (isNaN(massA) || isNaN(volB) || isNaN(volD) || massA <= 0 || volB <= 0 || volD < 0) {
+            displayError('Ungültige Eingabe im Umrechner. Bitte prüfen Sie, dass Masse A und Volumen B positiv sind.');
+            return;
+        }
+
+        try {
+            // 1. Masse A in mg umrechnen
+            const massA_in_mg = massA * MASS_CONVERSION_TO_MG[unitA];
+
+            // 2. Konzentration in mg/mL berechnen
+            const concentration_mg_per_mL = massA_in_mg / volB;
+
+            // 3. Masse in Zielvolumen D (in mg) berechnen
+            const massC_in_mg = concentration_mg_per_mL * volD;
+            
+            // 4. Masse C in Ziel-Einheit umrechnen
+            const finalMassC = massC_in_mg / MASS_CONVERSION_TO_MG[unitC];
+            
+            // Auf 4 Nachkommastellen runden.
+            const resultValue = parseFloat(finalMassC.toFixed(4));
+            
+            let resultLabel;
+            if (volB === volD) {
+                // Einfache Massenkonvertierung, wenn Volumina gleich sind
+                resultLabel = `${massA} ${unitA} entsprechen`;
+            } else {
+                resultLabel = `${massA} ${unitA} in ${volB} mL entsprechen in ${volD} mL:`;
+            }
+
+            displayResult(resultValue, unitC, resultLabel);
+
+        } catch (e) {
+            displayError('Ein unerwarteter Fehler bei der Einheiten-Umrechnung ist aufgetreten.');
+        }
+    }
+
+
+    // --- Event Handler ---
+
+    /** Hauptfunktion zum Auslösen der Berechnung. */
+    function handleSubmit() {
+        // Zustand zurücksetzen
+        state.result = null;
+        state.error = null;
+
+        if (state.mode === 'conversion') {
+            handleConversion();
+        } else {
+            const concentration = getConcentration();
+            if (concentration === null) return; // Fehler wurde bereits in getConcentration() gesetzt
+
+            if (state.mode === 'rateFromDose') {
+                calculateRateFromDose(concentration);
+            } else {
+                calculateDoseFromRate(concentration);
+            }
+        }
+    }
+
+    // --- Initialisierung und Event Listener ---
+    
+    // Setze initiale UI
+    render(); 
+
+    // Event Listener zuweisen
+    $calculateBtn.addEventListener('click', handleSubmit);
+    
+    // Event Listener für die direkte Modusauswahl
+    $selectMode1.addEventListener('click', () => setMode('rateFromDose'));
+    $selectMode2.addEventListener('click', () => setMode('doseFromRate'));
+    $selectMode3.addEventListener('click', () => setMode('conversion')); // NEU
+</script>
+
+</body>
+</html>mm
